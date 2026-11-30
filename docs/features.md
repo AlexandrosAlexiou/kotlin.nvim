@@ -31,6 +31,7 @@ expects from the VS Code client.
 | `:KotlinImplementation` | Go to implementations |
 | `:KotlinIncomingCalls` / `:KotlinOutgoingCalls` | Call hierarchy |
 | `:KotlinSupertypes` / `:KotlinSubtypes` | Type hierarchy |
+| `:KotlinGoToTest` | Go to the tests of a class, or to the class a test covers |
 | `:KotlinSymbols` | Document outline (trouble.nvim) |
 | `:KotlinWorkspaceSymbols` | Workspace symbol search (trouble.nvim) |
 | `:KotlinOrganizeImports` | Organize imports |

@@ -100,17 +100,18 @@ build expires (see [troubleshooting](troubleshooting.md#the-server-does-not-star
 
 ## Supported kotlin-lsp versions
 
-kotlin.nvim needs kotlin-lsp **v271.2085.0** or later. Older builds no longer
-start (their licences have expired, see
+kotlin.nvim needs kotlin-lsp **v271.3588.0** or later. Older builds stop
+starting when their licences expire (v271.2085.0 on 2026-12-03, see
 [troubleshooting](troubleshooting.md#the-server-does-not-start-build-expired)),
-and running and debugging rely on the server-side launch this release
-introduced.
+and since v271.3588.0 the server only offers intentions that need a menu, a
+clipboard or a rename to clients that declare them as client capabilities,
+which kotlin.nvim now does.
 
-v271.2085.0 adds: run and debug lenses for JUnit and TestNG tests, launches
-that the server builds and runs itself, step filters, Kotlin Multiplatform
-Gradle import, automatic re-import when a build file changes, suppression
-actions for inspection warnings, and `JAVA_HOME` honored by the Gradle and
-Maven import.
+v271.3588.0 adds: Surround With and Safe Delete code actions, Go to Test
+(`:KotlinGoToTest`), case-insensitive completion
+(`completion = { case_sensitivity = "none" }`), project inspection profiles
+imported by default, local functions and classes in the outline, and
+`Class.member` workspace symbol queries.
 
 <br>
 

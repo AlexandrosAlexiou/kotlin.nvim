@@ -26,6 +26,7 @@ exits with code 7 (a licensing problem) and the server never starts. kotlin.nvim
 | v263.6379.0 | 2026-10-30 |
 | v263.7084.0 | 2026-11-13 |
 | v271.2085.0 | 2026-12-03 |
+| v271.3588.0 | 2026-12-23 |
 
 Update kotlin-lsp before then: `:MasonInstall kotlin-lsp`, or a newer build from
 the [releases](https://github.com/Kotlin/kotlin-lsp/releases).

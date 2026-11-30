@@ -400,9 +400,6 @@ function M.setup_kotlin_lsp(opts)
   -- everything if one field is ill-typed, so only well-formed values go in.
   local init_options = vim.empty_dict()
 
-  -- Declares a JetBrains-aware client: unlocks the `intellij/*` notifications
-  -- that ModCommand intentions need (see lua/kotlin/intellij.lua).
-  init_options.intellijExtensions = true
   -- The server offers a fix without performing it and runs it only when the
   -- client executes the fix's command (cheaper code action lists).
   init_options.lazyIntentions = true
@@ -416,6 +413,11 @@ function M.setup_kotlin_lsp(opts)
   -- JDK for symbol resolution goes in init_options, not settings (matching VSCode).
   if opts.jdk_for_symbol_resolution then
     init_options.defaultSdk = opts.jdk_for_symbol_resolution
+  end
+
+  -- "none" | "firstLetter" | "all"; the server reads it only at startup.
+  if opts.completion and opts.completion.case_sensitivity then
+    init_options.completion = { caseSensitivity = opts.completion.case_sensitivity }
   end
 
   if opts.disable_rocksdb_wal == true then
@@ -550,6 +552,14 @@ function M.setup_kotlin_lsp(opts)
       end
     end,
     capabilities = {
+      -- The `intellij/*` requests ModCommand intentions need (lua/kotlin/intellij.lua).
+      -- Without them the server withholds those intentions. No `editOptions` form.
+      experimental = {
+        conflictView = true,
+        actionChooser = true,
+        copyToClipboard = true,
+        runEditorCommand = true,
+      },
       textDocument = {
         inlayHint = {
           dynamicRegistration = true,

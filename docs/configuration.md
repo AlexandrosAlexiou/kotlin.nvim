@@ -76,6 +76,11 @@ require("kotlin").setup {
     -- (VS Code `intellij.disableRocksDBWriteAheadLog`).
     disable_rocksdb_wal = false,
 
+    -- How completion matches the case of the typed prefix:
+    -- "none" | "firstLetter" (server default) | "all"
+    -- (VS Code `intellij.completion.caseSensitivity`). Needs :KotlinRestart.
+    completion = { case_sensitivity = nil },
+
     -- Templates offered when you create a new .kt file. A table of
     -- name -> Velocity template overrides the defaults (Class, File,
     -- Interface, Data Class, Enum, Annotation, Object).

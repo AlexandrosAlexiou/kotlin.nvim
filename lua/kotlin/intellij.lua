@@ -1,10 +1,10 @@
 ---@mod kotlin.intellij Handlers for kotlin-lsp's `intellij/*` protocol extensions
 ---
---- kotlin-lsp v263.4702.0+ only uses these when the client declares
---- `intellijExtensions = true` in its initialization options. They carry the
+--- kotlin-lsp only uses these when the client declares them in
+--- `capabilities.experimental` (v271.3588.0+). They carry the
 --- parts of IntelliJ's ModCommand-based intentions/quick fixes that plain LSP
 --- cannot express (a "choose one" menu, copying to the clipboard, starting a
---- rename) plus build-import progress. Without the flag the server silently
+--- rename) plus build-import progress. Without them the server silently
 --- withholds every intention that needs one of them.
 
 local M = {}

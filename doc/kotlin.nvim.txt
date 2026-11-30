@@ -92,6 +92,10 @@ setup({opts})                                                          *kotlin.s
                 "middle_east"|"oceania" (INTELLIJ_REGION). Default: unset.
             • disable_rocksdb_wal: boolean — disable the index's RocksDB
                 write-ahead log (VSCode `intellij.disableRocksDBWriteAheadLog`).
+            • completion.case_sensitivity: "none"|"firstLetter"|"all" —
+                how completion matches the case of the typed prefix
+                (VSCode `intellij.completion.caseSensitivity`). Default:
+                server default "firstLetter". Applies on server restart.
 
     Example: ~
 >lua
@@ -209,6 +213,7 @@ Available Commands for Kotlin Development:
 `:KotlinNewFromTemplate`       Pick an IntelliJ file template for current buffer (v262.4739.0+)
 `:KotlinSupertypes`            Type hierarchy: supertypes of symbol under cursor (v263.4702.0+)
 `:KotlinSubtypes`              Type hierarchy: subtypes of symbol under cursor (v263.4702.0+)
+`:KotlinGoToTest`              Go to the tests of a class, or to the class from a test (v271.3588.0+)
 `:KotlinExportWorkspaceToJson` Export workspace structure to workspace.json
 `:KotlinReloadWorkspace`       Re-import the project without a restart (v263.4702.0+)
 `:KotlinRestart`               Restart the language server
@@ -543,8 +548,8 @@ file, so it works regardless of your current working directory.
 IntelliJ Extensions                                                *kotlin.nvim.intellij*
 
 kotlin-lsp v263.4702.0+ exposes most IntelliJ Kotlin intentions as code
-actions, but only to clients that declare `intellijExtensions = true` in the
-initialization options, because some of them need the editor:
+actions, but only to clients that declare these requests in
+`capabilities.experimental` (v271.3588.0+), because some of them need the editor:
 
 `intellij/chooseAction`      A "choose one" menu (e.g. which expression to
                              extract). Shown with |vim.ui.select()|; the pick

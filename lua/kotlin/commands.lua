@@ -364,6 +364,36 @@ function M.subtypes()
   type_hierarchy("subtypes")
 end
 
+--- Jump between a class and its tests (`intellij/relatedTests`, v271.3588.0+).
+function M.go_to_test()
+  local bufnr = vim.api.nvim_get_current_buf()
+  local client = vim.lsp.get_clients({ name = "kotlin_lsp", bufnr = bufnr })[1]
+  if not client then
+    vim.notify("Kotlin LSP not attached to buffer", vim.log.levels.ERROR)
+    return
+  end
+  local params = vim.lsp.util.make_position_params(0, client.offset_encoding)
+  client:request("intellij/relatedTests", params, function(err, result)
+    if err or not result then
+      vim.notify("Go to Test failed: " .. (err and err.message or "no result"), vim.log.levels.ERROR)
+      return
+    end
+    local targets = result.targets or {}
+    if #targets == 0 then
+      local what = result.isTest and "No test subjects found" or "No tests found"
+      vim.notify(result.sourceName and (what .. " for " .. result.sourceName) or what)
+    elseif #targets == 1 then
+      vim.lsp.util.show_document(targets[1], client.offset_encoding, { focus = true })
+    else
+      vim.fn.setqflist({}, " ", {
+        title = "Go to Test",
+        items = vim.lsp.util.locations_to_items(targets, client.offset_encoding),
+      })
+      vim.cmd("botright copen")
+    end
+  end, bufnr)
+end
+
 -- Register commands
 function M.setup()
   vim.api.nvim_create_user_command("KotlinExportWorkspaceToJson", function()
@@ -466,6 +496,12 @@ function M.setup()
     M.subtypes()
   end, {
     desc = "Show subtypes of the symbol under cursor (type hierarchy)",
+  })
+
+  vim.api.nvim_create_user_command("KotlinGoToTest", function()
+    M.go_to_test()
+  end, {
+    desc = "Go to the tests of the class under cursor, or to the tested class from a test",
   })
 
   vim.api.nvim_create_user_command("KotlinReloadWorkspace", function()
