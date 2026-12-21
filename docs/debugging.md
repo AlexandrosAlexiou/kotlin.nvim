@@ -16,6 +16,7 @@ stepping, the REPL and variable inspection are standard nvim-dap features, see
 - [How a program is launched](#how-a-program-is-launched)
 - [Launch configurations and launch.json](#launch-configurations-and-launchjson)
 - [Attach to a running JVM](#attach-to-a-running-jvm)
+- [Reload changed classes (hot swap)](#reload-changed-classes-hot-swap)
 - [Thread dump](#thread-dump)
 
 <br>
@@ -131,6 +132,33 @@ attach:
 ```vim
 :KotlinDebug          " prompts for the port (default 5005)
 :KotlinDebug 8000     " attach to port 8000
+```
+
+<br>
+
+## Reload changed classes (hot swap)
+
+`:KotlinHotSwap` (or `require("kotlin.dap").hot_swap()`) puts the code you
+changed into the program being debugged, without restarting it
+(v271.4960.0+). It writes the modified Kotlin and Java buffers, the server
+builds the module and reloads the classes that changed, and a notification
+sums it up: `reloaded 2 classes`, `no changed classes to reload` or `reload
+failed: …`. The build's own lines go to the REPL, where the program's output
+goes. With several debug sessions, each one is reloaded.
+
+A standard JVM only takes changes inside method bodies; a new method or
+property makes the reload fail, and the session has to be restarted to run
+the new code. To reload on every save:
+
+```lua
+vim.api.nvim_create_autocmd("BufWritePost", {
+    pattern = { "*.kt", "*.java" },
+    callback = function()
+        if require("dap").session() then
+            require("kotlin.dap").hot_swap()
+        end
+    end,
+})
 ```
 
 <br>

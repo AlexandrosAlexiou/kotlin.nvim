@@ -439,6 +439,115 @@ function M.thread_dump()
   end)
 end
 
+--- What a failed reload that came without any message means, by status.
+local HOT_SWAP_FAILURES = {
+  buildFailed = "the build failed",
+  failed = "the classes could not be reloaded",
+  unsupported = "the debug session cannot reload classes",
+}
+
+--- What to say about the answer of `intellij/hotSwap`,
+--- `{ status, reloadedClasses, messages: { severity, text }[] }`. The lines of
+--- the build and the reload are in the output already, so a summary is
+--- enough; a warning or an error among the messages is worth showing even
+--- after a reload that worked (modules no build tool can build).
+---@param err table?
+---@param body table?
+---@return string text, integer level
+function M.hot_swap_summary(err, body)
+  if err then
+    return "reload failed: " .. (err.message or vim.inspect(err)), vim.log.levels.WARN
+  end
+  body = type(body) == "table" and body or {}
+  local messages = type(body.messages) == "table" and body.messages or {}
+  local function first(severity)
+    for _, message in ipairs(messages) do
+      if message.severity == severity then
+        return message
+      end
+    end
+  end
+  local problem = first("error") or first("warning")
+  local summary
+  if body.status == "reloaded" then
+    local count = tonumber(body.reloadedClasses) or 0
+    summary = ("reloaded %d %s"):format(count, count == 1 and "class" or "classes")
+  elseif body.status == "noChanges" then
+    summary = "no changed classes to reload"
+  else
+    local reason = (problem or messages[1] or {}).text
+      or HOT_SWAP_FAILURES[body.status]
+      or ("unexpected status " .. vim.inspect(body.status))
+    return "reload failed: " .. vim.trim(reason), vim.log.levels.WARN
+  end
+  if problem then
+    return ("%s: %s"):format(summary, vim.trim(problem.text)), vim.log.levels.WARN
+  end
+  return summary, vim.log.levels.INFO
+end
+
+assert(M.hot_swap_summary(nil, { status = "reloaded", reloadedClasses = 1 }) == "reloaded 1 class")
+assert(M.hot_swap_summary(nil, { status = "buildFailed" }) == "reload failed: the build failed")
+
+---@type table? the session whose reload is awaited
+local reloading
+
+--- Reload the classes changed since the program started into it, without a
+--- restart (`intellij/hotSwap`, v271.4960.0+; the VS Code extension's "Reload
+--- Changed Classes"). The server builds first, and the build tool reads the
+--- disk, so modified Kotlin and Java buffers are written. Every session that
+--- can reload does, one after another: they send the same buildId, so the
+--- server builds each step once for all of them.
+function M.hot_swap()
+  local ok, dap = pcall(require, "dap")
+  local sessions = {}
+  for _, session in pairs(ok and dap.sessions() or {}) do
+    -- A program run without the debugger has a session too, and nothing to reload it through.
+    if session.capabilities.supportsHotSwapRequest and not session.config.noDebug and not session.closed then
+      table.insert(sessions, session)
+    end
+  end
+  if #sessions == 0 then
+    notify("no debug session can reload changed classes", vim.log.levels.WARN)
+    return
+  end
+  -- The server refuses a second reload of a session while it serves one.
+  if reloading and not reloading.closed then
+    notify("a reload is already running", vim.log.levels.WARN)
+    return
+  end
+  table.sort(sessions, function(a, b)
+    return a.id < b.id
+  end)
+  for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+    if vim.bo[buf].modified and (vim.bo[buf].filetype == "kotlin" or vim.bo[buf].filetype == "java") then
+      vim.api.nvim_buf_call(buf, function()
+        vim.cmd("silent! update")
+      end)
+    end
+  end
+
+  local build_id = ("%d-%d"):format(vim.fn.getpid(), (vim.uv or vim.loop).hrtime())
+  local function reload(index)
+    local session = sessions[index]
+    if not session then
+      reloading = nil
+      return
+    end
+    if session.closed then
+      return reload(index + 1)
+    end
+    reloading = session
+    -- shortcut: a session stopped mid-reload never answers, which ends the batch for the sessions after it; go on from its on_close if that bites.
+    session:request("intellij/hotSwap", { build = true, buildId = build_id }, function(err, body)
+      local text, level = M.hot_swap_summary(err, body)
+      notify((#sessions > 1 and session.config.name .. ": " or "") .. text, level)
+      reload(index + 1)
+    end)
+  end
+  reload(1)
+end
+
 -- Pick a main class in the current buffer (from the run lenses) and launch it.
 local function run_current(no_debug, fargs)
   if not ensure_adapter() then
@@ -536,6 +645,12 @@ function M.setup(opts)
   end, {
     nargs = "*",
     desc = "Debug the main function in the current buffer (program args optional)",
+  })
+
+  vim.api.nvim_create_user_command("KotlinHotSwap", function()
+    M.hot_swap()
+  end, {
+    desc = "Build and reload the changed classes into the debugged program",
   })
 
   vim.api.nvim_create_user_command("KotlinThreadDump", function()

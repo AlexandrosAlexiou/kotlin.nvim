@@ -223,6 +223,7 @@ Available Commands for Kotlin Development:
 `:KotlinRunMain [args]`        Run main() of current file (see |kotlin.nvim.debugging|)
 `:KotlinDebugMain [args]`      Debug main() of current file (see |kotlin.nvim.debugging|)
 `:KotlinDebug [port]`          Attach debugger to JVM (see |kotlin.nvim.debugging|)
+`:KotlinHotSwap`               Reload changed classes into the debugged program (v271.4960.0+)
 `:KotlinThreadDump`            Threads and stacks of the debug session (v271.4960.0+)
 
 Code Actions and Quick Fixes: ~
@@ -616,6 +617,10 @@ Commands: ~
                           process. Optionally specify the JDWP port
                           (default: 5005). If no port is given, you will be
                           prompted.
+`:KotlinHotSwap`           Write the modified Kotlin and Java buffers, build,
+                          and reload the changed classes into the program
+                          being debugged, without restarting it
+                          (v271.4960.0+). A notification sums up the result.
 `:KotlinThreadDump`        Open the threads of the debug session and their
                           stacks in a scratch buffer (v271.4960.0+). The
                           program does not have to be paused.
