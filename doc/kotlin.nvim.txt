@@ -223,6 +223,7 @@ Available Commands for Kotlin Development:
 `:KotlinRunMain [args]`        Run main() of current file (see |kotlin.nvim.debugging|)
 `:KotlinDebugMain [args]`      Debug main() of current file (see |kotlin.nvim.debugging|)
 `:KotlinDebug [port]`          Attach debugger to JVM (see |kotlin.nvim.debugging|)
+`:KotlinThreadDump`            Threads and stacks of the debug session (v271.4960.0+)
 
 Code Actions and Quick Fixes: ~
 
@@ -615,6 +616,9 @@ Commands: ~
                           process. Optionally specify the JDWP port
                           (default: 5005). If no port is given, you will be
                           prompted.
+`:KotlinThreadDump`        Open the threads of the debug session and their
+                          stacks in a scratch buffer (v271.4960.0+). The
+                          program does not have to be paused.
 
 Run/Debug code lenses: ~
 

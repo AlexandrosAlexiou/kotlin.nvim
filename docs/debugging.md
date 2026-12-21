@@ -16,6 +16,7 @@ stepping, the REPL and variable inspection are standard nvim-dap features, see
 - [How a program is launched](#how-a-program-is-launched)
 - [Launch configurations and launch.json](#launch-configurations-and-launchjson)
 - [Attach to a running JVM](#attach-to-a-running-jvm)
+- [Thread dump](#thread-dump)
 
 <br>
 
@@ -131,3 +132,12 @@ attach:
 :KotlinDebug          " prompts for the port (default 5005)
 :KotlinDebug 8000     " attach to port 8000
 ```
+
+<br>
+
+## Thread dump
+
+`:KotlinThreadDump` (or `require("kotlin.dap").thread_dump()`) opens the
+threads of the debug session and their stacks in a scratch buffer
+(v271.4960.0+). The program does not have to be paused, which makes it the
+quick way to see where a hung one is waiting.

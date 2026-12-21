@@ -412,6 +412,33 @@ function M.run_test(target)
   end)
 end
 
+--- Show the threads of the focused debug session and their stacks in a
+--- scratch buffer (`intellij/threadDump`, v271.4960.0+). The server answers
+--- for a running program as well as a paused one.
+function M.thread_dump()
+  local ok, dap = pcall(require, "dap")
+  local session = ok and dap.session()
+  if not session or not session.capabilities.supportsThreadDumpRequest then
+    notify("no debug session that can get a thread dump", vim.log.levels.WARN)
+    return
+  end
+  -- An empty Lua table would go out as a JSON array.
+  session:request("intellij/threadDump", vim.empty_dict(), function(err, body)
+    if err or type(body) ~= "table" or type(body.text) ~= "string" then
+      notify("cannot get the thread dump: " .. (err and (err.message or vim.inspect(err)) or "the server sent none"))
+      return
+    end
+    local buf = vim.api.nvim_create_buf(false, true)
+    vim.api.nvim_buf_set_lines(buf, 0, -1, false, vim.split(body.text, "\r?\n"))
+    vim.bo[buf].modifiable = false
+    vim.bo[buf].bufhidden = "wipe"
+    local name = ("kotlin-lsp://thread-dump/%s at %s"):format(session.config.name, os.date("%H:%M:%S"))
+    pcall(vim.api.nvim_buf_set_name, buf, name)
+    vim.cmd("botright split")
+    vim.api.nvim_win_set_buf(0, buf)
+  end)
+end
+
 -- Pick a main class in the current buffer (from the run lenses) and launch it.
 local function run_current(no_debug, fargs)
   if not ensure_adapter() then
@@ -509,6 +536,12 @@ function M.setup(opts)
   end, {
     nargs = "*",
     desc = "Debug the main function in the current buffer (program args optional)",
+  })
+
+  vim.api.nvim_create_user_command("KotlinThreadDump", function()
+    M.thread_dump()
+  end, {
+    desc = "Show the threads of the debug session and their stacks",
   })
 
   -- Default configurations for dap.continue(); opt out with
