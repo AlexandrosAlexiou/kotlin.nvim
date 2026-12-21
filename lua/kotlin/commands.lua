@@ -48,6 +48,21 @@ function M.organize_imports()
   end)
 end
 
+-- Add the imports for every unresolved reference of the current buffer that
+-- has a single candidate (the `source.addMissingImports` source action,
+-- kotlin-lsp v271.4960.0+).
+function M.add_missing_imports()
+  local bufnr = vim.api.nvim_get_current_buf()
+  local clients = vim.lsp.get_clients({ name = "kotlin_lsp", bufnr = bufnr })
+
+  if #clients == 0 then
+    vim.notify("Kotlin LSP not attached to buffer", vim.log.levels.ERROR)
+    return
+  end
+
+  vim.lsp.buf.code_action({ context = { only = { "source.addMissingImports" } }, apply = true })
+end
+
 -- Apply a mod command (used internally by kotlin-lsp for inspections/intentions)
 -- This is the new mechanism for applying quick fixes
 function M.apply_mod_command(command_data)
@@ -406,6 +421,12 @@ function M.setup()
     M.organize_imports()
   end, {
     desc = "Organize imports in the current Kotlin file",
+  })
+
+  vim.api.nvim_create_user_command("KotlinAddMissingImports", function()
+    M.add_missing_imports()
+  end, {
+    desc = "Add the missing imports of the current Kotlin file",
   })
 
   vim.api.nvim_create_user_command("KotlinFormat", function()

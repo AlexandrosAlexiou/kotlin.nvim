@@ -35,6 +35,7 @@ expects from the VS Code client.
 | `:KotlinSymbols` | Document outline (trouble.nvim) |
 | `:KotlinWorkspaceSymbols` | Workspace symbol search (trouble.nvim) |
 | `:KotlinOrganizeImports` | Organize imports |
+| `:KotlinAddMissingImports` | Add the imports for the unresolved references of the file |
 | `:KotlinFormat` | Format with IntelliJ's formatter |
 | `:KotlinInlayHintsToggle` | Toggle inlay hints for the buffer |
 | `:KotlinHintsToggle` | Toggle HINT-severity diagnostics |

@@ -197,6 +197,7 @@ Commands: ~
 Available Commands for Kotlin Development:
 
 `:KotlinOrganizeImports`       Organize and optimize imports in current file
+`:KotlinAddMissingImports`     Add the imports for the unresolved references (v271.4960.0+)
 `:KotlinFormat`                Format current buffer using IntelliJ IDEA formatting
 `:KotlinSymbols`               Show document symbols/outline for current buffer
 `:KotlinWorkspaceSymbols`      Search for symbols across the entire workspace
