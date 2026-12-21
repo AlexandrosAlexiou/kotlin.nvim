@@ -107,11 +107,13 @@ and since v271.3588.0 the server only offers intentions that need a menu, a
 clipboard or a rename to clients that declare them as client capabilities,
 which kotlin.nvim does.
 
-v271.4960.0 adds: Copy Class and Add missing imports code actions, Go to
-Implementation from a library type to the implementations in your project,
-one undo for a whole refactoring, and a debugger that tells why the program
-stopped, sets values in any frame and reports a breakpoint condition that
-throws.
+v271.4960.0 adds: reloading changed classes into a debug session
+(`:KotlinHotSwap`), thread dumps (`:KotlinThreadDump`), test coverage
+(`:KotlinCoverage`), adding all missing imports (`:KotlinAddMissingImports`),
+Go to Implementation from a library type to the implementations in your
+project, one undo for a whole refactoring, and a debugger that tells why the
+program stopped, sets values in any frame and reports a breakpoint condition
+that throws.
 
 <br>
 
