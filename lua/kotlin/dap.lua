@@ -370,6 +370,8 @@ end
 --- Run or debug a test class or method: the Run Test / Debug Test lenses
 --- (v271.2085.0+). The server names the runner process and its jars; it runs
 --- on the class path of the test's module, which the server builds first.
+--- Since v271.4960.0 the request says whether the launch is a run or a debug
+--- session, and the launch names the VM options it needs.
 ---@param target { testId: string, uri: string, noDebug?: boolean }
 function M.run_test(target)
   if not ensure_adapter() then
@@ -383,7 +385,9 @@ function M.run_test(target)
   ensure_listeners()
   client:request("workspace/executeCommand", {
     command = "intellij.jvm.resolveTestLaunch",
-    arguments = { { testIds = { target.testId }, uniqueIds = {}, tags = {} } },
+    arguments = {
+      { testIds = { target.testId }, uniqueIds = {}, tags = {}, profile = target.noDebug and "run" or "debug" },
+    },
   }, function(err, launches)
     -- shortcut: one runner process per run; start the others too if a single test id ever resolves to several
     local launch = type(launches) == "table" and launches[1]
@@ -400,6 +404,7 @@ function M.run_test(target)
       args = launch.args,
       additionalClassPaths = launch.runtimeClasspath,
       additionalModulePaths = non_empty(launch.runtimeModulePath),
+      vmArgs = non_empty(launch.vmArgs),
       noDebug = target.noDebug == true,
       launcher = "jvm",
       kotlinTest = true,
