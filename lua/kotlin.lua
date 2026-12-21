@@ -205,10 +205,8 @@ end
 -- under the `jetbrains.kotlin.hints` section. The server flattens the
 -- workspace/configuration response for `jetbrains.kotlin` into dot-paths and
 -- string-matches them against IntelliJ's declarative inlay hint optionIds
--- (InlayInfoOption.kt), so these keys must spell the optionIds exactly.
--- Note: JetBrains' own VS Code package.json uses the bundle nameKeys
--- (`hints.settings.types.property`, ...) for four of these — those never
--- matched and must not be copied here.
+-- (InlayInfoOption.kt), so these keys must spell the optionIds exactly. They
+-- are the keys of the VS Code extension's package.json since v271.4960.0.
 local function inlay_hint_options(inlay)
   -- stylua: ignore start
   return {

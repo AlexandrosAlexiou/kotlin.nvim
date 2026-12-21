@@ -100,18 +100,18 @@ build expires (see [troubleshooting](troubleshooting.md#the-server-does-not-star
 
 ## Supported kotlin-lsp versions
 
-kotlin.nvim needs kotlin-lsp **v271.3588.0** or later. Older builds stop
-starting when their licences expire (v271.2085.0 on 2026-12-03, see
+kotlin.nvim needs kotlin-lsp **v271.4960.0** or later. Older builds stop
+starting when their licences expire (v271.3588.0 on 2026-12-23, see
 [troubleshooting](troubleshooting.md#the-server-does-not-start-build-expired)),
 and since v271.3588.0 the server only offers intentions that need a menu, a
 clipboard or a rename to clients that declare them as client capabilities,
-which kotlin.nvim now does.
+which kotlin.nvim does.
 
-v271.3588.0 adds: Surround With and Safe Delete code actions, Go to Test
-(`:KotlinGoToTest`), case-insensitive completion
-(`completion = { case_sensitivity = "none" }`), project inspection profiles
-imported by default, local functions and classes in the outline, and
-`Class.member` workspace symbol queries.
+v271.4960.0 adds: Copy Class and Add missing imports code actions, Go to
+Implementation from a library type to the implementations in your project,
+one undo for a whole refactoring, and a debugger that tells why the program
+stopped, sets values in any frame and reports a breakpoint condition that
+throws.
 
 <br>
 
