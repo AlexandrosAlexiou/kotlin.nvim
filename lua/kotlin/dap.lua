@@ -288,8 +288,12 @@ local function ensure_listeners()
   dap.listeners.after.event_initialized["kotlin_nvim"] = function()
     notify("debug session started", vim.log.levels.INFO)
   end
-  dap.listeners.after.event_terminated["kotlin_nvim"] = function()
+  dap.listeners.after.event_terminated["kotlin_nvim"] = function(session)
     notify("debug session ended", vim.log.levels.INFO)
+    local coverage = session.config.kotlinCoverage
+    if coverage then
+      require("kotlin.coverage").load({ coverage.dataFile }, coverage.uri, session.config.name)
+    end
   end
   dap.listeners.after.disconnect["kotlin_nvim"] = function()
     notify("debugger disconnected", vim.log.levels.INFO)
@@ -371,8 +375,10 @@ end
 --- (v271.2085.0+). The server names the runner process and its jars; it runs
 --- on the class path of the test's module, which the server builds first.
 --- Since v271.4960.0 the request says whether the launch is a run or a debug
---- session, and the launch names the VM options it needs.
----@param target { testId: string, uri: string, noDebug?: boolean }
+--- session, and the launch names the VM options it needs. `coverage` runs the
+--- test with the server's coverage agent and shows what it reached when the
+--- run ends (see lua/kotlin/coverage.lua).
+---@param target { testId: string, uri: string, noDebug?: boolean, coverage?: boolean }
 function M.run_test(target)
   if not ensure_adapter() then
     return
@@ -383,11 +389,11 @@ function M.run_test(target)
     return
   end
   ensure_listeners()
+  local no_debug = target.noDebug == true or target.coverage == true
+  local profile = target.coverage and "coverage" or no_debug and "run" or "debug"
   client:request("workspace/executeCommand", {
     command = "intellij.jvm.resolveTestLaunch",
-    arguments = {
-      { testIds = { target.testId }, uniqueIds = {}, tags = {}, profile = target.noDebug and "run" or "debug" },
-    },
+    arguments = { { testIds = { target.testId }, uniqueIds = {}, tags = {}, profile = profile } },
   }, function(err, launches)
     -- shortcut: one runner process per run; start the others too if a single test id ever resolves to several
     local launch = type(launches) == "table" and launches[1]
@@ -398,16 +404,19 @@ function M.run_test(target)
     require("dap").run({
       type = "kotlin",
       request = "launch",
-      name = (target.noDebug and "Run " or "Debug ") .. short_name(target.testId),
+      name = (target.coverage and "Coverage of " or no_debug and "Run " or "Debug ") .. short_name(target.testId),
       mainClass = launch.mainClass,
       file = type(launch.file) == "string" and launch.file or vim.uri_to_fname(target.uri),
       args = launch.args,
       additionalClassPaths = launch.runtimeClasspath,
       additionalModulePaths = non_empty(launch.runtimeModulePath),
       vmArgs = non_empty(launch.vmArgs),
-      noDebug = target.noDebug == true,
+      noDebug = no_debug,
       launcher = "jvm",
       kotlinTest = true,
+      -- The file the run writes its coverage to, loaded when the session ends.
+      kotlinCoverage = type(launch.coverageData) == "string" and { dataFile = launch.coverageData, uri = target.uri }
+        or nil,
     })
   end)
 end
@@ -645,6 +654,26 @@ function M.setup(opts)
   end, {
     nargs = "*",
     desc = "Debug the main function in the current buffer (program args optional)",
+  })
+
+  vim.api.nvim_create_user_command("KotlinCoverage", function(cmd)
+    if cmd.args == "clear" then
+      require("kotlin.coverage").clear()
+      return
+    end
+    local line = vim.api.nvim_win_get_cursor(0)[1] - 1
+    local target = require("kotlin.codelens").test_target(vim.api.nvim_get_current_buf(), line)
+    if not target then
+      notify("no test at the cursor (is the project imported and code_lens enabled?)", vim.log.levels.WARN)
+      return
+    end
+    M.run_test({ testId = target.testId, uri = target.uri, coverage = true })
+  end, {
+    nargs = "?",
+    complete = function()
+      return { "clear" }
+    end,
+    desc = "Run the test at the cursor and mark the lines it covered (clear removes the marks)",
   })
 
   vim.api.nvim_create_user_command("KotlinHotSwap", function()

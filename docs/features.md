@@ -43,6 +43,7 @@ expects from the VS Code client.
 | `:KotlinRunMain [args]` | Run `main` of the current file (nvim-dap) |
 | `:KotlinDebugMain [args]` | Debug `main` of the current file (nvim-dap) |
 | `:KotlinDebug [port]` | Attach the debugger to a JVM (JDWP, default 5005) |
+| `:KotlinCoverage [clear]` | Run the test at the cursor and mark the lines it covered; `clear` removes the marks |
 | `:KotlinHotSwap` | Build and reload the changed classes into the debugged program, without restarting it |
 | `:KotlinThreadDump` | Threads and stacks of the debug session, running or paused |
 | `:KotlinReloadWorkspace` | Re-import the project without restarting the server |

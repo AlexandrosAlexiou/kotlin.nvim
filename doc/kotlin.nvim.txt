@@ -224,6 +224,7 @@ Available Commands for Kotlin Development:
 `:KotlinRunMain [args]`        Run main() of current file (see |kotlin.nvim.debugging|)
 `:KotlinDebugMain [args]`      Debug main() of current file (see |kotlin.nvim.debugging|)
 `:KotlinDebug [port]`          Attach debugger to JVM (see |kotlin.nvim.debugging|)
+`:KotlinCoverage [clear]`      Run the test at the cursor with coverage (v271.4960.0+)
 `:KotlinHotSwap`               Reload changed classes into the debugged program (v271.4960.0+)
 `:KotlinThreadDump`            Threads and stacks of the debug session (v271.4960.0+)
 
@@ -618,6 +619,12 @@ Commands: ~
                           process. Optionally specify the JDWP port
                           (default: 5005). If no port is given, you will be
                           prompted.
+`:KotlinCoverage [clear]`  Run the test the cursor is in with the server's
+                          coverage agent and mark every measured line as
+                          covered, uncovered or partly covered
+                          (v271.4960.0+). The total comes as a notification,
+                          a line per file goes to the REPL. `clear` removes
+                          the marks.
 `:KotlinHotSwap`           Write the modified Kotlin and Java buffers, build,
                           and reload the changed classes into the program
                           being debugged, without restarting it

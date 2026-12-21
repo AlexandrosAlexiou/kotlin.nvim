@@ -147,6 +147,31 @@ function M.setup(opts)
   })
 end
 
+--- The test to act on from the cursor: the last test lens at or above `line`
+--- (0-based), so anywhere in a test method means that method and above the
+--- first one means the class. Fetched synchronously.
+---@param bufnr integer
+---@param line integer
+---@return { testId: string, uri: string }?
+function M.test_target(bufnr, line)
+  local client = vim.lsp.get_clients({ name = "kotlin_lsp", bufnr = bufnr })[1]
+  if not client then
+    return nil
+  end
+  local params = { textDocument = vim.lsp.util.make_text_document_params(bufnr) }
+  local resp = client:request_sync("textDocument/codeLens", params, 5000, bufnr)
+  local best, best_line
+  for _, lens in ipairs(resp and resp.result or {}) do
+    local cmd = lens.command
+    local a = cmd and cmd.command == "intellij.jvm.runTest" and cmd.arguments and cmd.arguments[1]
+    local at = lens.range.start.line
+    if type(a) == "table" and a.testId and at <= line and (not best_line or at > best_line) then
+      best, best_line = a, at
+    end
+  end
+  return best and { testId = best.testId, uri = best.uri or vim.uri_from_bufnr(bufnr) }
+end
+
 --- Run-lens arguments for every `main` in `bufnr`, fetched synchronously.
 ---@param bufnr integer
 ---@return { mainClass: string, uri?: string, tool?: string }[]

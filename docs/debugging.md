@@ -13,6 +13,7 @@ stepping, the REPL and variable inspection are standard nvim-dap features, see
 
 - [Run or debug `main`](#run-or-debug-main)
 - [Run or debug tests](#run-or-debug-tests)
+- [Test coverage](#test-coverage)
 - [How a program is launched](#how-a-program-is-launched)
 - [Launch configurations and launch.json](#launch-configurations-and-launchjson)
 - [Attach to a running JVM](#attach-to-a-running-jvm)
@@ -53,6 +54,26 @@ the REPL, one line per test, with the message and stack trace of each failure:
 org.opentest4j.AssertionFailedError: expected: <nope> but was: <Hello, x>
 	at demo.GreetTest.failsOnPurpose(GreetTest.kt:14)
 ```
+
+<br>
+
+## Test coverage
+
+`:KotlinCoverage` runs the test the cursor is in (the class, above its first
+test) with the server's coverage agent (v271.4960.0+) and then shows what the
+run reached, in the test's module and the modules it depends on:
+
+- a sign on every measured line: `KotlinCovered`, `KotlinUncovered`, or
+  `KotlinPartlyCovered` for a line that ran but not on every branch. The
+  groups link to `Added`, `Removed` and `Changed`; define them to change the
+  colours;
+- a notification with the total, `Coverage of GreetTest: 71% of lines covered
+  (5/7 in 2 files)`;
+- a line per file in the REPL, under the test results, the least covered
+  first.
+
+A run replaces the marks of the one before, and `:KotlinCoverage clear`
+removes them. The server tells whether a line ran, not how often.
 
 <br>
 
